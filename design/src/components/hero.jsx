@@ -391,9 +391,11 @@ export default function hero() {
 
   const scrollTo = (id) => {
     setMenuOpen(false);
-    if (id === "home") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => {
+      if (id === "home") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 300);
   };
 
   return (
@@ -428,23 +430,33 @@ export default function hero() {
         </div>
       </nav>
 
-      {/* Mobile menu */}
+      {/* Mobile menu — fixed so it works on iOS Safari */}
       <AnimatePresence>
         {menuOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="md:hidden overflow-hidden bg-[#FBF4E8] border-b border-[#EFE0CD] px-5 pb-4 sticky top-[57px] z-40"
-          >
-            {NAV_LINKS.map(({ label, id }) => (
-              <div key={id} onClick={() => scrollTo(id)}
-                className="py-3 text-[15px] text-[#6E5A4E] border-b border-[#EFE0CD] last:border-0 cursor-pointer hover:text-[#E8836B] transition-colors">
-                {label}
-              </div>
-            ))}
-          </motion.div>
+          <>
+            {/* backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-30 bg-black/20 md:hidden"
+              onClick={() => setMenuOpen(false)}
+            />
+            <motion.div
+              initial={{ y: -10, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -10, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed left-0 right-0 top-[57px] z-40 md:hidden bg-[#FBF4E8] border-b border-[#EFE0CD] px-5 pb-4 shadow-lg"
+            >
+              {NAV_LINKS.map(({ label, id }) => (
+                <div key={id} onClick={() => scrollTo(id)}
+                  className="py-3.5 text-[15px] text-[#6E5A4E] border-b border-[#EFE0CD] last:border-0 cursor-pointer hover:text-[#E8836B] transition-colors active:text-[#E8836B]">
+                  {label}
+                </div>
+              ))}
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
 
